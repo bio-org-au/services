@@ -11,6 +11,6 @@ RUN ln -s /efs/app /usr/local/tomcat/app-config
 COPY nsl#services.war /usr/local/tomcat/webapps/
 
 # /efs/app/living/living-config.yml
-ENV JAVA_OPTS="-Djava.awt.headless=true -Dlogging.config=app-config/$(eval '$APP_NAME')/logback.groovy --add-opens java.base/sun.nio.fs=ALL-UNNAMED"
+ENV JAVA_OPTS="-Djava.awt.headless=true -Dlogging.config=app-config/\${APP_NAME}/logback.groovy --add-opens java.base/sun.nio.fs=ALL-UNNAMED"
 
 EXPOSE 8080
