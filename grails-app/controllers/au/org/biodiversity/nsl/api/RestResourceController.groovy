@@ -99,8 +99,7 @@ class RestResourceController {
         treeVersion = tree.currentTreeVersion ?: versions.first()
 
         if (response.format == 'all') {
-            // NSL-6009
-            List<DisplayElement> children = treeService.displayElementsToLimit(treeVersion, 3)
+            List<DisplayElement> children = treeService.displayElementsToLimit(treeVersion, 2000)
             log.debug "Showing ${children.size()} child elements."
             respond treeVersion, [model: [treeVersion: treeVersion, versions: versions, children: children], status: OK]
         } else {
@@ -139,7 +138,11 @@ class RestResourceController {
 
         if (treeVersionElement) {
             // NSL-6008
-            List<DisplayElement> children = treeService.childDisplayElementsToDepth(treeVersionElement, 2)
+            if (response.format == 'all') {
+                List<DisplayElement> children = treeService.childDisplayElements(treeVersionElement)
+            } else {
+                List<DisplayElement> children = treeService.childDisplayElementsToDepth(treeVersionElement, 1)
+            }
             List<TreeVersionElement> path = treeService.getElementPath(treeVersionElement)
             respond(treeVersionElement, [model: [treeVersionElement: treeVersionElement, path: path, children: children, status: OK]])
             return
