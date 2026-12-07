@@ -34,7 +34,14 @@ class ErrorController {
         def err = e
         def status = request.getAttribute('javax.servlet.error.status_code') as int
 
-        log.debug "Error controller: error is $err"
+        if (err) {
+            // The error page itself is rendered on a FORWARD, outside the Shiro
+            // filter. If the error page then fails, this is the only place the
+            // original failure gets recorded.
+            log.error "Error controller: status=$status uri=${request.getAttribute('javax.servlet.error.request_uri')} error=$err", err
+        } else {
+            log.debug "Error controller: status=$status uri=${request.getAttribute('javax.servlet.error.request_uri')}"
+        }
 
         while (e && !(e instanceof AuthorizationException)) {
             e = e.cause

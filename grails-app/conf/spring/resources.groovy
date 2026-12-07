@@ -18,6 +18,9 @@ import au.org.biodiversity.nsl.ApiSessionStorageEvaluator
 import org.apache.shiro.mgt.DefaultSubjectDAO
 import au.org.biodiversity.nsl.RequestSequenceFilter
 import org.springframework.boot.web.servlet.FilterRegistrationBean
+import org.springframework.core.Ordered
+
+import javax.servlet.DispatcherType
 
 // Place your Spring DSL code here
 beans = {
@@ -34,5 +37,22 @@ beans = {
         filter = ref('requestSequenceFilter')
         urlPatterns = ['/*']  // Intercept every request
         order = -100           // Runs early in the filter chain (before security/controllers)
+    }
+
+    // The grails-shiro plugin registers its filter for REQUEST and ERROR dispatches only.
+    // Spring Boot's ErrorPageFilter renders an error page with a FORWARD dispatch, so
+    // without FORWARD the error page has no Shiro Subject and <shiro:*> tags in
+    // layouts/main.gsp throw UnavailableSecurityManagerException.
+    //
+    // Register the filter once for all three dispatches. It must claim the servlet filter
+    // name the plugin's own registration uses ("springShiroFilter"), otherwise the two
+    // registrations collide and only one set of URL mappings survives (which drops Shiro
+    // from normal requests). Setting the name explicitly makes that a single registration.
+    shiroFilterRegistration(FilterRegistrationBean) {
+        name = 'springShiroFilter'
+        filter = ref('shiroFilter')
+        urlPatterns = ['/*']
+        dispatcherTypes = EnumSet.of(DispatcherType.REQUEST, DispatcherType.FORWARD, DispatcherType.ERROR)
+        order = Ordered.HIGHEST_PRECEDENCE
     }
 }
